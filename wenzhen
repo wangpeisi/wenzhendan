@@ -1,0 +1,1207 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>中医问诊单</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+            background: #f7f5f0;
+            color: #333;
+            line-height: 1.7;
+            font-size: 15px;
+            padding-bottom: 60px;
+        }
+
+        .container {
+            max-width: 680px;
+            margin: 0 auto;
+            padding: 16px;
+        }
+
+        /* 头部 */
+        .header {
+            text-align: center;
+            padding: 32px 16px 24px;
+            background: #fff;
+            margin: -16px -16px 20px;
+            border-bottom: 3px solid #8B4513;
+            position: relative;
+        }
+
+        .header h1 {
+            font-size: 32px;
+            color: #8B4513;
+            letter-spacing: 12px;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .header .subtitle {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 8px;
+        }
+
+        .header .tip {
+            font-size: 13px;
+            color: #999;
+            font-style: italic;
+        }
+
+        /* 初诊/复诊切换 */
+        .visit-type {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 20px;
+            justify-content: center;
+        }
+
+        .visit-btn {
+            padding: 10px 28px;
+            border: 2px solid #8B4513;
+            background: #fff;
+            color: #8B4513;
+            border-radius: 24px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 500;
+        }
+
+        .visit-btn.active {
+            background: #8B4513;
+            color: #fff;
+        }
+
+        /* 卡片 */
+        .card {
+            background: #fff;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 16px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+            border-left: 4px solid #8B4513;
+        }
+
+        .card-title {
+            font-size: 17px;
+            font-weight: 700;
+            color: #8B4513;
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid #e8e0d0;
+            display: flex;
+            align-items: center;
+        }
+
+        .card-title .num {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 30px;
+            height: 30px;
+            background: #8B4513;
+            color: #fff;
+            border-radius: 50%;
+            font-size: 14px;
+            margin-right: 10px;
+            flex-shrink: 0;
+        }
+
+        .card-title .tag {
+            margin-left: auto;
+            font-size: 12px;
+            padding: 4px 10px;
+            background: #faf0e6;
+            color: #8B4513;
+            border-radius: 12px;
+            font-weight: 400;
+        }
+
+        /* 基础信息网格 */
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .info-grid .full {
+            grid-column: 1 / -1;
+        }
+
+        .info-grid .third {
+            grid-column: span 1;
+        }
+
+        @media (min-width: 480px) {
+            .info-grid {
+                grid-template-columns: 1fr 1fr 1fr;
+            }
+        }
+
+        label {
+            display: block;
+            font-size: 14px;
+            color: #555;
+            margin-bottom: 6px;
+            font-weight: 500;
+        }
+
+        label.required::after {
+            content: ' *';
+            color: #c0392b;
+        }
+
+        input[type="text"],
+        input[type="number"],
+        input[type="date"],
+        input[type="tel"],
+        textarea,
+        select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd5c5;
+            border-radius: 8px;
+            font-size: 15px;
+            background: #faf8f5;
+            -webkit-appearance: none;
+            appearance: none;
+            font-family: inherit;
+        }
+
+        input:focus,
+        textarea:focus,
+        select:focus {
+            outline: none;
+            border-color: #8B4513;
+            background: #fff;
+            box-shadow: 0 0 0 3px rgba(139, 69, 19, 0.08);
+        }
+
+        textarea {
+            min-height: 80px;
+            resize: vertical;
+            line-height: 1.6;
+        }
+
+        textarea.large {
+            min-height: 120px;
+        }
+
+        /* 选项组 */
+        .options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .option {
+            padding: 10px 16px;
+            border: 1px solid #ddd5c5;
+            border-radius: 20px;
+            font-size: 14px;
+            background: #faf8f5;
+            cursor: pointer;
+            transition: all 0.2s;
+            user-select: none;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .option::before {
+            content: '';
+            width: 16px;
+            height: 16px;
+            border: 2px solid #ccc;
+            border-radius: 3px;
+            display: inline-block;
+            transition: all 0.2s;
+            flex-shrink: 0;
+        }
+
+        .option.selected {
+            background: #8B4513;
+            color: #fff;
+            border-color: #8B4513;
+        }
+
+        .option.selected::before {
+            content: '✓';
+            background: #fff;
+            border-color: #fff;
+            color: #8B4513;
+            font-size: 11px;
+            line-height: 14px;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        .option.radio::before {
+            border-radius: 50%;
+        }
+
+        .option.radio.selected::before {
+            content: '';
+            background: #fff;
+            border: 4px solid #fff;
+            box-shadow: inset 0 0 0 4px #8B4513;
+        }
+
+        /* 子选项缩进 */
+        .sub-options {
+            margin-left: 20px;
+            margin-top: 8px;
+            padding-left: 12px;
+            border-left: 2px solid #e8e0d0;
+        }
+
+        /* 提示 */
+        .hint {
+            font-size: 13px;
+            color: #888;
+            margin: 8px 0;
+            padding: 10px 12px;
+            background: #faf0e6;
+            border-radius: 6px;
+            border-left: 3px solid #d4a574;
+            line-height: 1.5;
+        }
+
+        /* 分隔线 */
+        .divider {
+            height: 1px;
+            background: #e8e0d0;
+            margin: 16px 0;
+        }
+
+        /* 隐藏 */
+        .hidden {
+            display: none !important;
+        }
+
+        /* 提交按钮 */
+        .submit-btn {
+            width: 100%;
+            padding: 16px;
+            background: #8B4513;
+            color: #fff;
+            border: none;
+            border-radius: 28px;
+            font-size: 18px;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 24px;
+            box-shadow: 0 4px 16px rgba(139, 69, 19, 0.3);
+            transition: all 0.2s;
+            letter-spacing: 2px;
+        }
+
+        .submit-btn:active {
+            transform: scale(0.98);
+            opacity: 0.9;
+        }
+
+        .submit-btn:disabled {
+            background: #ccc;
+            box-shadow: none;
+        }
+
+        /* 成功弹窗 */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .modal-overlay.show {
+            display: flex;
+        }
+
+        .modal-content {
+            background: #fff;
+            padding: 36px 28px;
+            border-radius: 16px;
+            text-align: center;
+            max-width: 320px;
+            width: 100%;
+            animation: popIn 0.3s ease;
+        }
+
+        @keyframes popIn {
+            from { transform: scale(0.8); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .modal-icon {
+            font-size: 56px;
+            margin-bottom: 16px;
+            color: #27ae60;
+        }
+
+        .modal-content h2 {
+            color: #8B4513;
+            margin-bottom: 12px;
+            font-size: 22px;
+        }
+
+        .modal-content p {
+            color: #666;
+            font-size: 15px;
+            line-height: 1.6;
+        }
+
+        .modal-btn {
+            margin-top: 24px;
+            padding: 12px 36px;
+            background: #8B4513;
+            color: #fff;
+            border: none;
+            border-radius: 24px;
+            font-size: 16px;
+            cursor: pointer;
+            width: 100%;
+        }
+
+        /* 加载 */
+        .loading {
+            display: inline-block;
+            width: 18px;
+            height: 18px;
+            border: 2px solid #fff;
+            border-top-color: transparent;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin-left: 8px;
+            vertical-align: middle;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* 复诊对比表 */
+        .compare-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 12px;
+            font-size: 14px;
+        }
+
+        .compare-table th,
+        .compare-table td {
+            padding: 10px;
+            border: 1px solid #ddd5c5;
+            text-align: left;
+        }
+
+        .compare-table th {
+            background: #faf0e6;
+            color: #8B4513;
+            font-weight: 600;
+        }
+
+        .compare-table td {
+            background: #fff;
+        }
+
+        .compare-table .old {
+            color: #999;
+            text-decoration: line-through;
+            font-size: 13px;
+        }
+
+        .compare-table .new {
+            color: #27ae60;
+            font-weight: 500;
+        }
+
+        .compare-table .worse {
+            color: #c0392b;
+        }
+
+        /* 响应式 */
+        @media (max-width: 380px) {
+            .header h1 {
+                font-size: 26px;
+                letter-spacing: 8px;
+            }
+            .option {
+                padding: 8px 12px;
+                font-size: 13px;
+            }
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* 打印样式 */
+        @media print {
+            body {
+                background: #fff;
+            }
+            .header {
+                margin: 0;
+                box-shadow: none;
+            }
+            .submit-btn,
+            .visit-type {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 头部 -->
+        <div class="header">
+            <h1>问 诊 单</h1>
+            <div class="subtitle">阴阳、表里、寒热、虚实 · 八纲辨证信息采集</div>
+            <div class="tip">请在符合您情况的选项前打√，或在横线上详细描述</div>
+        </div>
+
+        <!-- 初诊/复诊切换 -->
+        <div class="visit-type">
+            <button class="visit-btn active" onclick="switchVisit('first')" id="btnFirst">初诊</button>
+            <button class="visit-btn" onclick="switchVisit('follow')" id="btnFollow">复诊</button>
+        </div>
+
+        <form id="consultForm">
+            <!-- 基础信息 -->
+            <div class="card">
+                <div class="card-title">
+                    <span class="num">基</span>
+                    <span>基础信息</span>
+                </div>
+                <div class="info-grid">
+                    <div class="full">
+                        <label class="required">填写日期</label>
+                        <input type="date" name="fillDate" required>
+                    </div>
+                    <div>
+                        <label class="required">姓名</label>
+                        <input type="text" name="name" placeholder="请输入姓名" required>
+                    </div>
+                    <div>
+                        <label class="required">性别</label>
+                        <select name="gender" id="genderSelect" required>
+                            <option value="">请选择</option>
+                            <option value="男">男</option>
+                            <option value="女">女</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="required">年龄</label>
+                        <input type="number" name="age" placeholder="岁" min="1" max="120" required>
+                    </div>
+                    <div>
+                        <label>身高</label>
+                        <input type="number" name="height" placeholder="cm" min="50" max="250">
+                    </div>
+                    <div>
+                        <label>体重</label>
+                        <input type="number" name="weight" placeholder="kg" min="20" max="200" step="0.1">
+                    </div>
+                    <div>
+                        <label>职业</label>
+                        <input type="text" name="occupation" placeholder="请输入职业">
+                    </div>
+                    <div>
+                        <label>联系方式（选填）</label>
+                        <input type="tel" name="contact" placeholder="手机/微信">
+                    </div>
+                </div>
+            </div>
+
+            <!-- 初诊：主诉与病程 -->
+            <div class="section-first">
+                <div class="card">
+                    <div class="card-title">
+                        <span class="num">一</span>
+                        <span>主诉与病程</span>
+                        <span class="tag">抓核心痛苦，问持续时间</span>
+                    </div>
+                    
+                    <label class="required">1. 您现在最想解决的身体不适是什么？</label>
+                    <div class="hint">如：头痛、胃胀、失眠等，仅写1-2个主要问题</div>
+                    <textarea name="chiefComplaint" class="large" placeholder="请详细描述..." required></textarea>
+
+                    <div class="divider"></div>
+
+                    <label>2. 这个问题出现多久了？</label>
+                    <div class="options" data-name="duration">
+                        <span class="option radio" data-value="1-3天">1-3天</span>
+                        <span class="option radio" data-value="1-2周">1-2周</span>
+                        <span class="option radio" data-value="1-3个月">1-3个月</span>
+                        <span class="option radio" data-value="半年以上">半年以上</span>
+                    </div>
+                    <input type="hidden" name="duration">
+                    
+                    <label style="margin-top: 12px;">具体时长</label>
+                    <input type="text" name="durationDetail" placeholder="如：反复发作3年，加重2周">
+                </div>
+            </div>
+
+            <!-- 复诊：对比表 -->
+            <div class="section-follow hidden">
+                <div class="card">
+                    <div class="card-title">
+                        <span class="num">复</span>
+                        <span>复诊对比</span>
+                        <span class="tag">与上次就诊对比</span>
+                    </div>
+                    
+                    <label>上次就诊日期</label>
+                    <input type="date" name="lastVisitDate">
+                    
+                    <div class="divider"></div>
+                    
+                    <label>请对比以下症状变化（在相应栏打√）</label>
+                    <table class="compare-table">
+                        <tr>
+                            <th style="width:30%">症状</th>
+                            <th style="width:23%">消失/明显减轻</th>
+                            <th style="width:23%">稍有减轻</th>
+                            <th style="width:24%">无变化/加重</th>
+                        </tr>
+                        <tr>
+                            <td>主诉症状1</td>
+                            <td><input type="checkbox" name="compare1_better" style="width:20px;height:20px;"></td>
+                            <td><input type="checkbox" name="compare1_slight" style="width:20px;height:20px;"></td>
+                            <td><input type="checkbox" name="compare1_same" style="width:20px;height:20px;"></td>
+                        </tr>
+                        <tr>
+                            <td>主诉症状2</td>
+                            <td><input type="checkbox" name="compare2_better" style="width:20px;height:20px;"></td>
+                            <td><input type="checkbox" name="compare2_slight" style="width:20px;height:20px;"></td>
+                            <td><input type="checkbox" name="compare2_same" style="width:20px;height:20px;"></td>
+                        </tr>
+                        <tr>
+                            <td>睡眠</td>
+                            <td><input type="checkbox" name="compare_sleep_better" style="width:20px;height:20px;"></td>
+                            <td><input type="checkbox" name="compare_sleep_slight" style="width:20px;height:20px;"></td>
+                            <td><input type="checkbox" name="compare_sleep_same" style="width:20px;height:20px;"></td>
+                        </tr>
+                        <tr>
+                            <td>饮食/胃口</td>
+                            <td><input type="checkbox" name="compare_eat_better" style="width:20px;height:20px;"></td>
+                            <td><input type="checkbox" name="compare_eat_slight" style="width:20px;height:20px;"></td>
+                            <td><input type="checkbox" name="compare_eat_same" style="width:20px;height:20px;"></td>
+                        </tr>
+                        <tr>
+                            <td>大便</td>
+                            <td><input type="checkbox" name="compare_stool_better" style="width:20px;height:20px;"></td>
+                            <td><input type="checkbox" name="compare_stool_slight" style="width:20px;height:20px;"></td>
+                            <td><input type="checkbox" name="compare_stool_same" style="width:20px;height:20px;"></td>
+                        </tr>
+                        <tr>
+                            <td>精神状态</td>
+                            <td><input type="checkbox" name="compare_spirit_better" style="width:20px;height:20px;"></td>
+                            <td><input type="checkbox" name="compare_spirit_slight" style="width:20px;height:20px;"></td>
+                            <td><input type="checkbox" name="compare_spirit_same" style="width:20px;height:20px;"></td>
+                        </tr>
+                    </table>
+
+                    <label style="margin-top: 16px;">新出现的不适（上次没有的症状）</label>
+                    <textarea name="newSymptoms" placeholder="请描述新出现的症状..."></textarea>
+
+                    <label style="margin-top: 12px;">服药后身体感觉</label>
+                    <div class="options" data-name="medicationFeel">
+                        <span class="option radio" data-value="身体轻松">身体轻松</span>
+                        <span class="option radio" data-value="排气增多">排气增多</span>
+                        <span class="option radio" data-value="大便变多/稀">大便变多/稀</span>
+                        <span class="option radio" data-value="无特殊感觉">无特殊感觉</span>
+                        <span class="option radio" data-value="略有不适">略有不适</span>
+                    </div>
+                    <input type="hidden" name="medicationFeel">
+                </div>
+            </div>
+
+            <!-- 二、全身寒热 -->
+            <div class="card">
+                <div class="card-title">
+                    <span class="num">二</span>
+                    <span>全身寒热感觉</span>
+                    <span class="tag">辨寒热、表里</span>
+                </div>
+                
+                <label>3. 怕冷或怕风吗？</label>
+                <div class="options" data-name="q3_cold">
+                    <span class="option" data-value="不怕">不怕</span>
+                    <span class="option" data-value="怕冷，加衣被可缓解">怕冷，加衣被可缓解</span>
+                    <span class="option" data-value="怕冷，加衣被仍冷">怕冷，加衣被仍冷</span>
+                    <span class="option" data-value="手脚常年冰凉">手脚常年冰凉</span>
+                    <span class="option" data-value="只有背部/腹部怕冷">只有背部/腹部怕冷</span>
+                </div>
+                <input type="hidden" name="q3_cold">
+
+                <label style="margin-top: 16px;">4. 发热感？</label>
+                <div class="options" data-name="q4_fever">
+                    <span class="option" data-value="不发热">不发热</span>
+                    <span class="option" data-value="手心脚心发热">手心脚心发热</span>
+                    <span class="option" data-value="下午/傍晚全身发热">下午/傍晚全身发热</span>
+                    <span class="option" data-value="身体一阵阵冒热气">身体一阵阵冒热气</span>
+                    <span class="option" data-value="身上发热但体温正常">身上发热但体温正常</span>
+                </div>
+                <input type="hidden" name="q4_fever">
+
+                <label style="margin-top: 16px;">5. 哪个季节或一天中哪个时段不舒服最明显？</label>
+                <textarea name="q5_time" placeholder="如：冬季加重、下午3-5点最难受..."></textarea>
+            </div>
+
+            <!-- 三、出汗 -->
+            <div class="card">
+                <div class="card-title">
+                    <span class="num">三</span>
+                    <span>出汗情况</span>
+                    <span class="tag">辨表里、虚实</span>
+                </div>
+                
+                <label>6. 平时容易出汗吗？</label>
+                <div class="options" data-name="q6_sweat">
+                    <span class="option" data-value="正常">正常</span>
+                    <span class="option" data-value="很少出汗，运动也不怎么出汗">很少出汗，运动也不怎么出汗</span>
+                    <span class="option" data-value="稍微活动就大汗">稍微活动就大汗</span>
+                    <span class="option" data-value="晚上睡着后出汗（盗汗）">晚上睡着后出汗（盗汗）</span>
+                    <span class="option" data-value="只有手心脚心出汗">只有手心脚心出汗</span>
+                </div>
+                <input type="hidden" name="q6_sweat">
+            </div>
+
+            <!-- 四、头面部与五官 -->
+            <div class="card">
+                <div class="card-title">
+                    <span class="num">四</span>
+                    <span>头面部与五官</span>
+                    <span class="tag">辨上焦、经络</span>
+                </div>
+                
+                <label>7. 头部</label>
+                <div class="options" data-name="q7_head">
+                    <span class="option" data-value="无不适">无不适</span>
+                    <span class="option" data-value="头晕">头晕</span>
+                    <span class="option" data-value="头痛">头痛（部位见下）</span>
+                    <span class="option" data-value="头重如裹布">头重如裹布</span>
+                </div>
+                <input type="hidden" name="q7_head">
+                
+                <div class="sub-options" id="headacheDetail" style="display:none;">
+                    <label>头痛部位</label>
+                    <div class="options" data-name="q7_headLocation">
+                        <span class="option" data-value="前额">前额</span>
+                        <span class="option" data-value="两侧">两侧</span>
+                        <span class="option" data-value="头顶">头顶</span>
+                        <span class="option" data-value="后脑勺">后脑勺</span>
+                    </div>
+                    <input type="hidden" name="q7_headLocation">
+                </div>
+
+                <div class="divider"></div>
+
+                <label>8. 五官</label>
+                
+                <label style="margin-top: 8px; font-size: 13px; color: #666;">· 眼睛</label>
+                <div class="options" data-name="q8_eyes">
+                    <span class="option" data-value="无不适">无不适</span>
+                    <span class="option" data-value="干涩">干涩</span>
+                    <span class="option" data-value="眼屎多">眼屎多</span>
+                    <span class="option" data-value="视物模糊">视物模糊</span>
+                    <span class="option" data-value="眼白发红/发黄">眼白发红/发黄</span>
+                </div>
+                <input type="hidden" name="q8_eyes">
+
+                <label style="margin-top: 12px; font-size: 13px; color: #666;">· 口腔</label>
+                <div class="options" data-name="q8_mouth">
+                    <span class="option" data-value="无不适">无不适</span>
+                    <span class="option" data-value="口苦">口苦</span>
+                    <span class="option" data-value="口干口渴">口干口渴</span>
+                    <span class="option" data-value="口中黏腻">口中黏腻</span>
+                    <span class="option" data-value="口臭">口臭</span>
+                </div>
+                <input type="hidden" name="q8_mouth">
+                
+                <div class="sub-options" id="thirstDetail" style="display:none;">
+                    <label>口渴特点</label>
+                    <div class="options" data-name="q8_thirst">
+                        <span class="option radio" data-value="喝很多水也不解渴">喝很多水也不解渴</span>
+                        <span class="option radio" data-value="只想喝热水">只想喝热水</span>
+                        <span class="option radio" data-value="只想喝冷水">只想喝冷水</span>
+                    </div>
+                    <input type="hidden" name="q8_thirst">
+                </div>
+
+                <label style="margin-top: 12px; font-size: 13px; color: #666;">· 咽喉</label>
+                <div class="options" data-name="q8_throat">
+                    <span class="option" data-value="无不适">无不适</span>
+                    <span class="option" data-value="咽干">咽干</span>
+                    <span class="option" data-value="咽痛">咽痛</span>
+                    <span class="option" data-value="总感觉有痰或异物">总感觉有痰或异物（梅核气）</span>
+                </div>
+                <input type="hidden" name="q8_throat">
+            </div>
+
+            <!-- 五、胸腹与二便 -->
+            <div class="card">
+                <div class="card-title">
+                    <span class="num">五</span>
+                    <span>胸腹与二便</span>
+                    <span class="tag">辨中焦、下焦、寒热虚实</span>
+                </div>
+                
+                <label>9. 胸胁</label>
+                <div class="options" data-name="q9_chest">
+                    <span class="option" data-value="无不适">无不适</span>
+                    <span class="option" data-value="胸闷">胸闷</span>
+                    <span class="option" data-value="心慌">心慌</span>
+                    <span class="option" data-value="两胁胀痛或窜痛">两胁胀痛或窜痛</span>
+                    <span class="option" data-value="乳房胀痛">乳房胀痛（女性）</span>
+                </div>
+                <input type="hidden" name="q9_chest">
+
+                <div class="divider"></div>
+
+                <label>10. 消化与食欲</label>
+                
+                <label style="margin-top: 8px; font-size: 13px; color: #666;">· 食欲</label>
+                <div class="options" data-name="q10_appetite">
+                    <span class="option radio" data-value="食欲正常">食欲正常</span>
+                    <span class="option radio" data-value="胃口很好，易饿">胃口很好，易饿</span>
+                    <span class="option radio" data-value="没食欲，吃一点就胀">没食欲，吃一点就胀</span>
+                </div>
+                <input type="hidden" name="q10_appetite">
+
+                <label style="margin-top: 12px; font-size: 13px; color: #666;">· 饭后感觉</label>
+                <div class="options" data-name="q10_afterMeal">
+                    <span class="option" data-value="无不适">无不适</span>
+                    <span class="option" data-value="腹胀明显">腹胀明显</span>
+                    <span class="option" data-value="立即想大便">立即想大便</span>
+                </div>
+                <input type="hidden" name="q10_afterMeal">
+
+                <label style="margin-top: 12px; font-size: 13px; color: #666;">· 胃部</label>
+                <div class="options" data-name="q10_stomach">
+                    <span class="option" data-value="无不适">无不适</span>
+                    <span class="option" data-value="怕冷，受凉后不适">怕冷，受凉后不适</span>
+                    <span class="option" data-value="烧心/反酸">烧心/反酸</span>
+                </div>
+                <input type="hidden" name="q10_stomach">
+
+                <div class="divider"></div>
+
+                <label>11. 大便（近一周常态）</label>
+                
+                <label style="margin-top: 8px; font-size: 13px; color: #666;">· 频率</label>
+                <div class="options" data-name="q11_stoolFreq">
+                    <span class="option radio" data-value="1天1次">1天1次</span>
+                    <span class="option radio" data-value="3天以上1次">3天以上1次</span>
+                    <span class="option radio" data-value="1天3次以上">1天3次以上</span>
+                </div>
+                <input type="hidden" name="q11_stoolFreq">
+
+                <label style="margin-top: 12px; font-size: 13px; color: #666;">· 形状</label>
+                <div class="options" data-name="q11_stoolShape">
+                    <span class="option radio" data-value="香蕉状">香蕉状</span>
+                    <span class="option radio" data-value="干硬球状">干硬球状</span>
+                    <span class="option radio" data-value="不成形/稀泥状">不成形/稀泥状</span>
+                    <span class="option radio" data-value="水样便">水样便</span>
+                </div>
+                <input type="hidden" name="q11_stoolShape">
+
+                <label style="margin-top: 12px; font-size: 13px; color: #666;">· 特殊</label>
+                <div class="options" data-name="q11_stoolSpecial">
+                    <span class="option" data-value="无">无</span>
+                    <span class="option" data-value="排便费力">排便费力</span>
+                    <span class="option" data-value="排不干净感">排不干净感</span>
+                    <span class="option" data-value="大便带血或黏液">大便带血或黏液</span>
+                    <span class="option" data-value="色黑如柏油">色黑如柏油</span>
+                </div>
+                <input type="hidden" name="q11_stoolSpecial">
+
+                <div class="divider"></div>
+
+                <label>12. 小便</label>
+                <div class="options" data-name="q12_urine">
+                    <span class="option" data-value="淡黄清澈">淡黄清澈</span>
+                    <span class="option" data-value="深黄">深黄</span>
+                    <span class="option" data-value="清长（量多色清）">清长（量多色清）</span>
+                    <span class="option" data-value="夜尿多">夜尿多</span>
+                    <span class="option" data-value="排尿时涩痛">排尿时涩痛</span>
+                    <span class="option" data-value="泡沫久不散">泡沫久不散</span>
+                </div>
+                <input type="hidden" name="q12_urine">
+                
+                <label style="margin-top: 8px;">夜尿次数</label>
+                <input type="number" name="q12_nightUrine" placeholder="次/晚" min="0" max="20" style="width: 120px;">
+            </div>
+
+            <!-- 六、精神与睡眠 -->
+            <div class="card">
+                <div class="card-title">
+                    <span class="num">六</span>
+                    <span>精神与睡眠</span>
+                    <span class="tag">辨虚实、神志</span>
+                </div>
+                
+                <label>13. 精神状态</label>
+                <div class="options" data-name="q13_spirit">
+                    <span class="option" data-value="精力好">精力好</span>
+                    <span class="option" data-value="容易疲劳">容易疲劳</span>
+                    <span class="option" data-value="白天昏沉想睡">白天昏沉想睡</span>
+                    <span class="option" data-value="烦躁易怒">烦躁易怒</span>
+                    <span class="option" data-value="情绪低落">情绪低落</span>
+                    <span class="option" data-value="对什么事都没兴趣">对什么事都没兴趣</span>
+                </div>
+                <input type="hidden" name="q13_spirit">
+
+                <div class="divider"></div>
+
+                <label>14. 睡眠</label>
+                
+                <label style="margin-top: 8px; font-size: 13px; color: #666;">· 入睡</label>
+                <div class="options" data-name="q14_sleepIn">
+                    <span class="option radio" data-value="快（15分钟内）">快（15分钟内）</span>
+                    <span class="option radio" data-value="慢（30分钟以上）">慢（30分钟以上）</span>
+                    <span class="option radio" data-value="因思绪纷乱睡不着">因思绪纷乱睡不着</span>
+                </div>
+                <input type="hidden" name="q14_sleepIn">
+
+                <label style="margin-top: 12px; font-size: 13px; color: #666;">· 睡眠质量</label>
+                <div class="options" data-name="q14_sleepQuality">
+                    <span class="option" data-value="梦多">梦多</span>
+                    <span class="option" data-value="易醒">易醒</span>
+                    <span class="option" data-value="醒后难再入睡">醒后难再入睡</span>
+                    <span class="option" data-value="打鼾/呼吸暂停">打鼾/呼吸暂停</span>
+                </div>
+                <input type="hidden" name="q14_sleepQuality">
+                
+                <label style="margin-top: 8px;">夜间醒几次</label>
+                <input type="number" name="q14_wakeTimes" placeholder="次" min="0" max="20" style="width: 120px;">
+
+                <label style="margin-top: 12px; font-size: 13px; color: #666;">· 晨起感觉</label>
+                <div class="options" data-name="q14_morning">
+                    <span class="option radio" data-value="精力恢复">精力恢复</span>
+                    <span class="option radio" data-value="像没睡一样累">像没睡一样累</span>
+                </div>
+                <input type="hidden" name="q14_morning">
+            </div>
+
+            <!-- 七、性别专属 -->
+            <div class="card hidden" id="femaleCard">
+                <div class="card-title">
+                    <span class="num">七</span>
+                    <span>女性专属</span>
+                    <span class="tag">辨气血、肾、冲任</span>
+                </div>
+                
+                <label>15. 末次月经</label>
+                <input type="date" name="q15_lastPeriod">
+                <div class="options" data-name="q15_periodStatus" style="margin-top: 8px;">
+                    <span class="option" data-value="经期规律">经期规律</span>
+                    <span class="option" data-value="经期不规律">经期不规律</span>
+                    <span class="option" data-value="已绝经">已绝经</span>
+                </div>
+                <input type="hidden" name="q15_periodStatus">
+
+                <label style="margin-top: 16px;">16. 月经量</label>
+                <div class="options" data-name="q16_periodAmount">
+                    <span class="option radio" data-value="偏少">偏少</span>
+                    <span class="option radio" data-value="正常">正常</span>
+                    <span class="option radio" data-value="偏多（有大血块）">偏多（有大血块）</span>
+                </div>
+                <input type="hidden" name="q16_periodAmount">
+
+                <label style="margin-top: 16px;">17. 痛经</label>
+                <div class="options" data-name="q17_dysmenorrhea">
+                    <span class="option radio" data-value="无">无</span>
+                    <span class="option radio" data-value="有（经前）">有（经前）</span>
+                    <span class="option radio" data-value="有（经中）">有（经中）</span>
+                    <span class="option radio" data-value="有（经后）">有（经后）</span>
+                    <span class="option" data-value="腰酸冷痛">腰酸冷痛</span>
+                </div>
+                <input type="hidden" name="q17_dysmenorrhea">
+
+                <label style="margin-top: 16px;">18. 白带</label>
+                <div class="options" data-name="q18_leukorrhea">
+                    <span class="option radio" data-value="正常">正常</span>
+                    <span class="option radio" data-value="量多色白质稀">量多色白质稀</span>
+                    <span class="option radio" data-value="黄稠">黄稠</span>
+                    <span class="option radio" data-value="有异味">有异味</span>
+                    <span class="option radio" data-value="无白带">无白带</span>
+                </div>
+                <input type="hidden" name="q18_leukorrhea">
+            </div>
+
+            <div class="card hidden" id="maleCard">
+                <div class="card-title">
+                    <span class="num">七</span>
+                    <span>男性专属</span>
+                    <span class="tag">辨肾、精</span>
+                </div>
+                
+                <label>19. 以下情况（可多选）</label>
+                <div class="options" data-name="q19_male">
+                    <span class="option" data-value="晨勃减少或消失">晨勃减少或消失</span>
+                    <span class="option" data-value="阴囊潮湿">阴囊潮湿</span>
+                    <span class="option" data-value="会阴部胀痛">会阴部胀痛</span>
+                    <span class="option" data-value="夜尿频（≥2次）">夜尿频（≥2次）</span>
+                    <span class="option" data-value="性欲下降">性欲下降</span>
+                </div>
+                <input type="hidden" name="q19_male">
+            </div>
+
+            <!-- 八、其他补充 -->
+            <div class="card">
+                <div class="card-title">
+                    <span class="num">八</span>
+                    <span>其他补充</span>
+                    <span class="tag">抓特殊体征</span>
+                </div>
+                
+                <label>20. 舌头（可对镜自查）</label>
+                <div class="options" data-name="q20_tongue">
+                    <span class="option" data-value="舌体胖大有齿痕">舌体胖大有齿痕</span>
+                    <span class="option" data-value="舌尖红">舌尖红</span>
+                    <span class="option" data-value="舌苔白厚">舌苔白厚</span>
+                    <span class="option" data-value="舌苔黄腻">舌苔黄腻</span>
+                    <span class="option" data-value="舌头有裂纹">舌头有裂纹</span>
+                    <span class="option" data-value="舌下静脉青紫怒张">舌下静脉青紫怒张</span>
+                </div>
+                <input type="hidden" name="q20_tongue">
+
+                <div class="divider"></div>
+
+                <label>21. 既往病史与用药</label>
+                <div class="hint">如高血压、糖尿病、手术史，或长期服用的西药/中药/保健品</div>
+                <textarea name="q21_history" class="large" placeholder="请详细描述..."></textarea>
+
+                <div class="divider"></div>
+
+                <label>22. 生活习惯</label>
+                
+                <label style="margin-top: 8px; font-size: 13px; color: #666;">· 饮食偏好</label>
+                <div class="options" data-name="q22_diet">
+                    <span class="option" data-value="喜热食">喜热食</span>
+                    <span class="option" data-value="喜冷饮">喜冷饮</span>
+                    <span class="option" data-value="嗜甜/油腻/辛辣">嗜甜/油腻/辛辣</span>
+                    <span class="option" data-value="常吃海鲜/生冷">常吃海鲜/生冷</span>
+                </div>
+                <input type="hidden" name="q22_diet">
+
+                <label style="margin-top: 12px; font-size: 13px; color: #666;">· 吸烟</label>
+                <div class="options" data-name="q22_smoke">
+                    <span class="option radio" data-value="不吸">不吸</span>
+                    <span class="option radio" data-value="吸烟">吸烟</span>
+                </div>
+                <input type="hidden" name="q22_smoke">
+                <div class="sub-options" id="smokeDetail" style="display:none;">
+                    <div class="info-grid" style="grid-template-columns: 1fr 1fr; gap: 8px;">
+                        <input type="number" name="q22_smokeYears" placeholder="吸烟年数">
+                        <input type="number" name="q22_smokeDaily" placeholder="每天支数">
+                    </div>
+                </div>
+
+                <label style="margin-top: 12px; font-size: 13px; color: #666;">· 饮酒</label>
+                <div class="options" data-name="q22_drink">
+                    <span class="option radio" data-value="不饮">不饮</span>
+                    <span class="option radio" data-value="偶尔">偶尔</span>
+                    <span class="option radio" data-value="经常">经常</span>
+                </div>
+                <input type="hidden" name="q22_drink">
+                <div class="sub-options" id="drinkDetail" style="display:none;">
+                    <div class="info-grid" style="grid-template-columns: 1fr 1fr; gap: 8px;">
+                        <input type="number" name="q22_drinkWeekly" placeholder="每周次数">
+                        <input type="text" name="q22_drinkType" placeholder="白酒/啤酒/红酒">
+                    </div>
+                </div>
+
+                <label style="margin-top: 12px; font-size: 13px; color: #666;">· 长期熬夜（23点后睡）</label>
+                <div class="options" data-name="q22_stayUp">
+                    <span class="option radio" data-value="从不">从不</span>
+                    <span class="option radio" data-value="偶尔">偶尔</span>
+                    <span class="option radio" data-value="经常">经常</span>
+                </div>
+                <input type="hidden" name="q22_stayUp">
+
+                <div class="divider"></div>
+
+                <label>23. 您认为诱发或加重症状的因素是什么？</label>
+                <div class="hint">如：天气变冷、吃辣、劳累、生气后等</div>
+                <textarea name="q23_trigger" placeholder="请详细描述..."></textarea>
+            </div>
+
+            <!-- 提交按钮 -->
+            <button type="submit" class="submit-btn" id="submitBtn">
+                提交问诊单
+            </button>
+        </form>
+
+        <!-- 底部说明 -->
+        <div style="text-align: center; margin-top: 24px; padding: 20px; color: #999; font-size: 13px; line-height: 1.8;">
+            <p>感谢您耐心填写！</p>
+            <p>这份问诊单将帮助中医师更准确地辨析证候</p>
+            <p>（如风寒、湿热、气虚、血瘀等）</p>
+            <p>从而制定个性化调理方案</p>
+        </div>
+    </div>
+
+    <!-- 成功弹窗 -->
+    <div class="modal-overlay" id="successModal">
+        <div class="modal-content">
+            <div class="modal-icon">✓</div>
+            <h2>提交成功</h2>
+            <p>您的问诊单已提交，医生会尽快查看并为您制定调理方案</p>
+            <button class="modal-btn" onclick="closeModal()">确定</button>
+        </div>
+    </div>
+
+    <script>
+        // 当前就诊类型
+        let visitType = 'first';
+
+        // 切换初诊/复诊
+        function switchVisit(type) {
+            visitType = type;
+            document.getElementById('btnFirst').classList.toggle('active', type === 'first');
+            document.getElementById('btnFollow').classList.toggle('active', type === 'follow');
+            
+            document.querySelectorAll('.section-first').forEach(el => {
+                el.classList.toggle('hidden', type !== 'first');
+            });
+            document.querySelectorAll('.section-follow').forEach(el => {
+                el.classList.toggle('hidden', type !== 'follow');
+            });
+        }
+
+        // 单选逻辑
+        document.querySelectorAll('.options:not(.multi-select)').forEach(group => {
+            const options = group.querySelectorAll('.option');
+            const isRadio = group.querySelector('.option.radio');
+            const hiddenInput = document.querySelector(`input[name="${group.dataset.name}"]`);
+            
+            options.forEach(opt => {
+                opt.addEventListener('click', function() {
+                    if (isRadio || this.classList.contains('radio')) {
+                        options.forEach(o => o.classList.remove('selected'));
+                        this.classList.add('selected');
+                        if (hiddenInput) hiddenInput.value = this.dataset.value;
+                    } else {
+                        this.classList.toggle('selected');
+                        const selected = Array.from(group.querySelectorAll('.option.selected'))
+                            .map(o => o.dataset.value);
+                        if (hiddenInput) hiddenInput.value = selected.join('、');
+                    }
+                    
+                    // 特殊联动
+                    handleSpecial联动(group.dataset.name, this.dataset.value);
+                });
+            });
+        });
+
+        // 特殊联动处理
+        function handleSpecial联动(name, value) {
+            // 头痛部位显示
+            if (name === 'q7_head') {
+                document.getElementById('headacheDetail').style.display = 
+                    value === '头痛' ? 'block' : 'none';
+            }
+            // 口渴详情
+            if (name === 'q8_mouth') {
+                document.getElementById('thirstDetail').style.display = 
+                    value === '口干口渴' ? 'block' : 'none';
+            }
+            // 吸烟详情
+            if (name === 'q22_smoke') {
+                document.getElementById('smokeDetail').style.display = 
+                    value === '吸烟' ? 'block' : 'none';
+            }
+            // 饮酒详情
+            if (name === 'q22_drink') {
+                document.getElementById('drinkDetail').style.display = 
+                    (value === '偶尔' || value === '经常') ? 'block' : 'none';
+            }
+        }
+
+        // 性别切换
+        document.getElementById('genderSelect').addEventListener('change', function() {
+            document.getElementById('femaleCard').classList.toggle('hidden', this.value !== '女');
+            document.getElementById('maleCard').classList.toggle('hidden', this.value !== '男');
+        });
+
+        // 设置默认日期为今天
+        document.querySelector('input[name="fillDate"]').valueAsDate = new Date();
+
+        // 表单提交
+        document.getElementById('consultForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const btn = document.getElementById('submitBtn');
+            const originalText = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = '提交中<span class="loading"></span>';
+
+            // 收集数据
+            const formData = new FormData(this);
+            const data = {
+                visitType: visitType,
+                submitTime: new Date().toLocaleString('zh-CN')
+            };
+            
+            formData.forEach((value, key) => {
+                if (data[key]) {
+                    if (Array.isArray(data[key])) {
+                        data[key].push(value);
+                    } else {
+                        data[key] = [data[key], value];
+                    }
+                } else {
+                    data[key] = value;
+                }
+            });
+
+            console.log('问诊单数据：', data);
+
+            try {
+                // 模拟提交（实际使用时替换为真实API）
+                await new Promise(resolve => setTimeout(resolve, 1500));
+                
+                document.getElementById('successModal').classList.add('show');
+                
+            } catch (error) {
+                alert('提交失败：' + error.message);
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = originalText;
+            }
+        });
+
+        function closeModal() {
+            document.getElementById('successModal').classList.remove('show');
+            // 可选：重置表单
+            // document.getElementById('consultForm').reset();
+            // document.querySelectorAll('.option.selected').forEach(o => o.classList.remove('selected'));
+        }
+
+        // 点击背景关闭
+        document.getElementById('successModal').addEventListener('click', function(e) {
+            if (e.target === this) closeModal();
+        });
+    </script>
+</body>
+</html>
